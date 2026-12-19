@@ -221,28 +221,34 @@ if(!motion.matches) {
   document.querySelectorAll('.page h2,article,.split>div:last-child').forEach(el=>reveal.observe(el));
 }
 
-// A quiet ambient chord, generated only after an explicit click.
-let audio;
+// Fetch the soundtrack only on the first explicit play request.
 const sound = $('#sound');
-sound.onclick = async ()=>{
+let audio;
+function soundState(on){
+  sound.setAttribute('aria-pressed',String(on));
+  sound.lastChild.textContent=locale(on?'Sound on':'Sound off');
+}
+function balanceMusic(){
+  if(!audio) return;
+  const game=document.querySelector('#gamePreview video');
+  audio.volume=game && !game.paused && !game.muted && game.volume>0 ? .09 : .45;
+}
+for(const name of ['play','pause','volumechange','ended']){
+  document.addEventListener(name,event=>{
+    if(event.target instanceof HTMLVideoElement) balanceMusic();
+  },true);
+}
+sound.onclick=()=>{
   if(!audio){
-    audio = new AudioContext();
-    const gain = audio.createGain();
-    gain.gain.value = 0;
-    gain.gain.linearRampToValueAtTime(.026,audio.currentTime+1.4);
-    gain.connect(audio.destination);
-    for(const frequency of [110,164.81,220,220.24,329.63]){
-      const osc = audio.createOscillator();
-      osc.frequency.value = frequency;
-      osc.connect(gain);
-      osc.start();
-    }
-    await audio.resume();
-  } else if(audio.state === 'running') await audio.suspend();
-  else await audio.resume();
-  const on = audio.state === 'running';
-  sound.setAttribute('aria-pressed',on);
-  sound.lastChild.textContent = locale(on ? 'Sound on' : 'Sound off');
+    audio=new Audio('media/nightfall.mp3');
+    audio.loop=true;
+    audio.addEventListener('play',()=>soundState(true));
+    audio.addEventListener('pause',()=>soundState(false));
+    audio.addEventListener('error',()=>soundState(false));
+  }
+  if(!audio.paused) return audio.pause();
+  balanceMusic();
+  audio.play().catch(()=>soundState(!audio.paused && !audio.error));
 };
 
 const projects = [
@@ -512,10 +518,33 @@ function localizeControls(){
 window.addEventListener('portfolio-language',localizeControls);
 sound.lastChild.textContent=locale('Sound off');
 import('./explore.js').then(({setup})=>{
-  orbitScroll=setup(projects,inspect,artwork,locale);
+  orbitScroll=setup(projects,inspect,locale);
   measure();
 });
 if(benchmark) import('./fps.js');
 else if(window.gsap) import('./glide.js').then(({createGlide})=>{
   glide=createGlide(()=>({distance,height,stops,end}),motion);
 });
+
+// Decode distant scenery shortly before the corresponding transition.
+const scenery=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    if(!entry.isIntersecting) continue;
+    const section=entry.target;
+    if(section.id==='skills') section.classList.add('sky-ready');
+    else {
+      const image=vistas[section.id==='work'?0:1];
+      image.src=image.dataset.src;
+    }
+    scenery.unobserve(section);
+  }
+},{rootMargin:'175% 0px'});
+for(const id of ['work','about','skills']) scenery.observe($('#'+id));
+
+const robotLoader = new IntersectionObserver(entries=>{
+  if(!entries.some(entry=>entry.isIntersecting)) return;
+  robotLoader.disconnect();
+  import('./robot.js').then(module=>module.mountRobot($('.robot')))
+    .catch(error=>{ $('.robot').hidden=true; console.warn(error); });
+},{rootMargin:'85% 0px'});
+robotLoader.observe($('.robot'));

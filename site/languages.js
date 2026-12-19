@@ -1,4 +1,7 @@
 const messages = new Map([
+  ["3D model information",["Thông tin mô hình 3D","3Dモデルの情報"]],
+  ["Drag to rotate 360°",["Kéo để xoay 360°","ドラッグで360°回転"]],
+  ["Watch on YouTube ↗",["Xem trên YouTube ↗","YouTube で見る ↗"]],
   ["Đào Đức Độ — Software Engineer & AI Researcher",["Đào Đức Độ — Kỹ sư phần mềm & nghiên cứu AI","Đào Đức Độ — ソフトウェアエンジニア・AI研究者"]],
   ["Skip to projects",["Đến dự án","プロジェクトへ移動"]],
   ["Home",["Trang chủ","ホーム"]],
@@ -47,15 +50,14 @@ const messages = new Map([
   ["04 / About",["04 / Giới thiệu","04 / プロフィール"]],
   ["About me",["Về mình","自己紹介"]],
   ["Download CV ↓",["Tải CV tiếng Anh ↓","履歴書（英語）↓"]],
-  ["I'm Đào Đức Độ, and I go by MEENS in English. I’m a software engineer and final-year IT student based in Hanoi, Vietnam.",["Mình là Đào Đức Độ, tên tiếng Anh là MEENS. Mình là kỹ sư phần mềm và sinh viên năm cuối ngành Công nghệ thông tin tại Hà Nội.","Đào Đức Độです。英語ではMEENSと名乗っています。ハノイでソフトウェアエンジニアとして活動しながら、大学の最終学年で情報技術を学んでいます。"]],
-  ["Games were a place for me to experiment with input and feedback. In one Unity project, I connected Python to a C# car controller so a player could steer with hand gestures. In another, answering a question moved the story forward.",["Làm game giúp mình thử nghiệm cách trò chơi phản hồi người chơi. Trong một dự án Unity, mình kết nối Python với bộ điều khiển xe viết bằng C# để lái bằng cử chỉ tay. Ở một game khác, mỗi câu trả lời đưa câu chuyện đi tiếp.","ゲーム制作で入力と反応の関係を試してきました。UnityではPythonとC#の車両制御をつなぎ、手の動きで運転できるようにしました。別のゲームでは質問に答えると物語が進みます。"]],
-  ["Working on web products brought a different kind of feedback. Running my own exam platform means seeing where a learner gets stuck, from reading a formula to understanding a wrong answer. That’s why I put explanations and discussion alongside scoring.",["Khi tự vận hành nền tảng luyện thi, mình thấy người học có thể vướng ở cả việc đọc công thức lẫn hiểu vì sao mình sai. Vì thế mình đặt phần giải thích và thảo luận ngay bên cạnh kết quả chấm điểm.","試験対策サービスを運営すると、数式の読み方から誤答の理由まで、学習者がつまずく箇所が見えてきます。そこで採点結果と一緒に解説と議論の場を設けました。"]],
-  ["I also build software that brings trained models into applications. On the Maemuki iOS app, that meant storing CNN weights in a custom binary format and running inference through a native engine inside Flutter.",["Mình cũng đưa mô hình đã huấn luyện vào ứng dụng thực tế. Với Maemuki trên iOS, mình lưu trọng số CNN theo định dạng nhị phân riêng và chạy suy luận bằng mã native trong Flutter.","学習済みモデルのアプリへの組み込みにも取り組んでいます。iOS版MaemukiではCNNの重みを独自のバイナリ形式で保存し、Flutterからネイティブの推論エンジンを実行しました。"]],
-  ["What I want to explore next",["Hướng mình muốn khám phá","これから取り組みたいこと"]],
-  ["I’m interested in building tools that AI agents can use. In particular, how can a tool show an agent what changed, what failed and whether it should try again?",["Mình muốn xây dựng công cụ cho AI agent. Làm thế nào để công cụ cho agent biết điều gì đã thay đổi, bước nào gặp lỗi và khi nào nên thử lại?","AIエージェントが使うツールに関心があります。何が変わったか、どこで失敗したか、再試行すべきかをツールからどう伝えられるかを考えています。"]],
+  ["I’m Đào Đức Độ, also known as MEENS. I’m a software engineer and a final-year IT student in Hanoi.",["Mình là Đào Đức Độ (MEENS), kỹ sư phần mềm và sinh viên năm cuối ngành Công nghệ thông tin tại Hà Nội.","ハノイでソフトウェアエンジニアとして活動しているĐào Đức Độ（MEENS）です。大学では情報技術を専攻し、現在は最終学年です。"]],
+  ["I want to become an engineer who understands how a system works from end to end. I’m especially interested in building applications that stay responsive and reliable even when many people use them at once.",["Mình muốn trở thành một kỹ sư phần mềm hiểu sâu cách hệ thống vận hành, từ lúc người dùng chạm vào màn hình đến khi máy chủ xử lý yêu cầu và trả về kết quả. Mục tiêu của mình là thiết kế những ứng dụng vẫn phản hồi nhanh và hoạt động ổn định ngay cả khi có rất nhiều người truy cập cùng lúc.","ユーザーが画面に触れてから、サーバーがリクエストを処理し、結果を返すまで、システム全体の仕組みを深く理解するエンジニアを目指しています。アクセスが集中しても快適で安定して動くアプリケーションを設計したいと考えています。"]],
+  ["When an app feels slow, I want to know where the time went. Is the browser busy rendering, is a request waiting in a queue, or is the database reading more data than it needs?",["Khi một ứng dụng phản hồi chậm, mình muốn biết thời gian đã mất ở đâu. Trình duyệt mất quá lâu để hiển thị giao diện, yêu cầu phải chờ trong hàng đợi, hay cơ sở dữ liệu đang đọc quá nhiều bản ghi?","アプリの反応が遅いとき、どこで時間がかかっているのかが気になります。画面の描画に時間がかかるのか、リクエストがキューで待っているのか、それともデータベースが必要以上のデータを読み込んでいるのか。"]],
+
+  ["Where I’m headed",["Hướng phát triển","これから深めたいこと"]],
+  ["I’m developing my skills in backend architecture, databases and distributed systems. I want to use load tests and production metrics to find bottlenecks, weigh the cost of scaling and check whether a change makes the app feel faster.",["Mình đang tập trung học sâu hơn về kiến trúc backend, cơ sở dữ liệu và hệ thống phân tán. Mình muốn dùng kiểm thử tải và số liệu vận hành để tìm điểm nghẽn, cân nhắc chi phí mở rộng và kiểm chứng xem mỗi thay đổi có thực sự giúp ứng dụng chạy mượt hơn với người dùng hay không.","今はバックエンド設計、データベース、分散システムを重点的に学んでいます。負荷試験と運用データからボトルネックを見つけ、拡張コストを考慮しながら、改善がユーザーの体感速度にどう影響するかを検証したいです。"]],
   ["Education",["Học vấn","学歴"]],
-  ["VNU International School",["Trường Quốc tế","国際スクール"]],
-  ["Vietnam National University, Hanoi",["Đại học Quốc gia Hà Nội","ベトナム国家大学ハノイ校"]],
+  ["International School - Vietnam National University, Hanoi",["Trường Quốc tế - Đại học Quốc gia Hà Nội","ベトナム国家大学ハノイ校 国際スクール"]],
   ["B.S. in Information Technology · GPA 3.4 / 4.0",["Cử nhân Công nghệ thông tin · GPA 3,4/4,0","情報技術学士課程 · GPA 3.4/4.0"]],
   ["Expected graduation · August 2027",["Dự kiến tốt nghiệp tháng 8/2027","2027年8月卒業予定"]],
   ["Languages",["Ngôn ngữ","言語"]],
@@ -66,7 +68,7 @@ const messages = new Map([
   ["Choose a planet to see the tools I use, how I work and a project where I put them into practice.",["Chọn một hành tinh để xem công cụ mình dùng, cách mình làm việc và dự án áp dụng kỹ năng đó.","惑星を選ぶと、使っている技術や取り組み方、関連するプロジェクトが表示されます。"]],
   ["06 / Career",["06 / Sự nghiệp","06 / キャリア"]],
   ["Eleven months in two engineering roles taught me how to take a feature from an initial request to production, and how to change an existing system without losing what already works.",["Trong 11 tháng ở hai vị trí kỹ sư, mình học cách đưa yêu cầu ban đầu thành tính năng chạy thật và nâng cấp hệ thống mà vẫn giữ các chức năng đang hoạt động.","2社で計11か月の開発を経験し、要件から本番公開までの進め方と、既存機能を保ちながらシステムを改善する方法を学びました。"]],
-  ["8 months · Partner projects",["8 tháng · Dự án đối tác","8か月 · 受託開発"]],
+  ["8 months · Outsourcing Team",["8 tháng · Dự án đối tác","8か月 · 受託開発"]],
   ["I worked directly from partner requirements to build products from scratch. I took responsibility for implementation, production deployment and maintenance after release.",["Mình tiếp nhận yêu cầu từ đối tác, xây sản phẩm từ đầu, triển khai lên môi trường thật và bảo trì sau khi ra mắt.","パートナー企業の要件をもとに製品を一から開発し、本番環境へのデプロイと公開後の保守まで担当しました。"]],
   ["My work also included a retrieval-augmented generation pipeline, a classification workflow with YOLO pre-detection and on-device inference for mobile software.",["Mình còn phát triển quy trình sinh câu trả lời có truy xuất tài liệu (RAG), phân loại ảnh với bước phát hiện bằng YOLO và suy luận ngay trên thiết bị di động.","検索拡張生成（RAG）の仕組み、YOLOによる事前検出を使った画像分類、モバイル端末上での推論も担当しました。"]],
   ["3 months · Product team",["3 tháng · Đội sản phẩm","3か月 · 自社製品開発"]],
@@ -243,18 +245,62 @@ const messages = new Map([
 // English is the original copy. Capture it once, before dynamic views mount.
 const locale = (()=>{
   const picker=document.querySelector('#language');
+  const panel=document.querySelector('#languages');
+  const options=[...panel.children];
+  const root=picker.parentElement;
+  function toggle(open){
+    panel.hidden=!open;
+    picker.setAttribute('aria-expanded',open);
+    if(open){
+      if(document.querySelector('header.open')) document.querySelector('#menu').click();
+      options.find(option=>option.lang===lang).focus({preventScroll:true});
+    }
+  }
+  picker.onclick=()=>toggle(panel.hidden);
+  root.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && !panel.hidden){
+      toggle(false);
+      picker.focus();
+      return;
+    }
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(panel.hidden) return toggle(true);
+    const next=options.indexOf(document.activeElement)+(event.key==='ArrowDown'?1:-1);
+    options[event.key==='Home'?0:event.key==='End'?options.length-1:(next+options.length)%options.length].focus();
+  });
+  document.addEventListener('pointerdown',e=>{if(!panel.hidden && !root.contains(e.target)) toggle(false);});
+  root.addEventListener('focusout',e=>{if(!root.contains(e.relatedTarget)) toggle(false);});
   let lang='en';
   try { lang=localStorage.getItem('portfolio-language') || 'en'; } catch {}
   if(!['en','vi','ja'].includes(lang)) lang='en';
-  const tr=key=>lang==='en'?key:messages.get(key)?.[lang==='vi'?0:1]??key;
+  const normalize=text=>text.trim().replace(/\s+/g,' ');
+  const tr=key=>lang==='en'?key:messages.get(normalize(key))?.[lang==='vi'?0:1]??key;
   const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   const strings=[];
   while(walker.nextNode()){
     const node=walker.currentNode;
-    const key=node.data.trim();
+    const raw=node.data.trim();
+    const key=normalize(raw);
     if(messages.has(key) && !node.parentElement.closest('#language,#sound,#more')){
       const original=node.data;
-      strings.push(()=>node.data=original.replace(key,tr(key)));
+      const translated=()=>original.replace(raw,()=>tr(key));
+      const emphasis=node.parentElement.matches('#about p, #systems .lead');
+      if(emphasis && /Đào Đức Độ|BoxTStore/.test(key)){
+        const slot=document.createElement('span');
+        node.replaceWith(slot);
+        walker.currentNode=slot;
+        strings.push(()=>{
+          const fragments=translated().split(/(Đào Đức Độ|MEENS|BoxTStore)/g);
+          slot.replaceChildren(...fragments.map((text,i)=>{
+            if(i%2===0) return text;
+            const name=document.createElement('strong');
+            name.textContent=text;
+            return name;
+          }));
+        });
+      }else strings.push(()=>node.data=translated());
     }
   }
   for(const node of document.querySelectorAll('[aria-label]')){
@@ -268,16 +314,19 @@ const locale = (()=>{
     document.documentElement.lang=lang;
     document.title=tr(title);
     description.content=tr(summary);
-    picker.value=lang;
+    for(const option of options) option.setAttribute('aria-pressed',option.lang===lang);
     document.querySelector('#langCode').textContent=lang.toUpperCase();
     strings.forEach(refresh=>refresh());
   }
   apply();
-  picker.onchange=()=>{
+  for(const option of options) option.onclick=()=>{
+    toggle(false);
+    picker.focus({preventScroll:true});
+    if(lang===option.lang) return;
     const pages=[...document.querySelectorAll('main>section')];
     const page=pages.filter(el=>el.offsetTop<=scrollY+innerHeight*.3).pop()||pages[0];
     const offset=(scrollY-page.offsetTop)/page.offsetHeight;
-    lang=picker.value;
+    lang=option.lang;
     try {localStorage.setItem('portfolio-language',lang);} catch {}
     apply();
     window.dispatchEvent(new Event('portfolio-language'));

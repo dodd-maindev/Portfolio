@@ -39,7 +39,7 @@ function choices(root, names, change,translate=s=>s){
   return select;
 }
 
-export function setup(projects,inspect,artwork,tr){
+export function setup(projects,inspect,tr){
   const $=selector=>document.querySelector(selector);
   const find=name=>projects.find(p=>p.name===name);
   document.querySelectorAll('[data-project]').forEach(button=>{
@@ -51,12 +51,79 @@ export function setup(projects,inspect,artwork,tr){
   }, name=>'0'+(steps.findIndex(step=>step[0]===name)+1)+'   '+tr(name));
 
   const games=['Gesture Racing','Top-down Survival','Monster Runner','Edu Warrior'];
+  const preview=$('#gamePreview');
+  const clips=[2,null,3,4];
+  // Read the MP4 index before the player appears. Playback stays visibility-gated.
+  const metadata=new IntersectionObserver(([entry])=>{
+    const video=preview.querySelector('video');
+    if(!entry.isIntersecting || !video || video.src || navigator.connection?.saveData) return;
+    video.src=video.dataset.src;
+    metadata.unobserve(preview);
+  },{rootMargin:'120% 0px'});
+  const visibility=new IntersectionObserver(([entry])=>{
+    const video=preview.querySelector('video');
+    if(!video) return;
+    if(!entry.isIntersecting || entry.intersectionRatio<.2){
+      if(!video.paused){
+        video.dataset.resume='yes';
+        video.pause();
+      }
+      return;
+    }
+    if(!video.src) video.src=video.dataset.src;
+    if(!video.dataset.seen){
+      video.dataset.seen='yes';
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData)
+        video.play().catch(()=>{});
+    }else if(video.dataset.resume){
+      delete video.dataset.resume;
+      video.play().catch(()=>{});
+    }
+  },{threshold:[0,.2]});
+  visibility.observe(preview);
+  $('#gameList').addEventListener('click',event=>{
+    if(event.target.closest('button') && preview.getBoundingClientRect().top<76)
+      preview.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  });
+  function showGame(i,project){
+    if(preview.dataset.game===project.name){
+      const link=preview.querySelector('a');
+      if(link) link.textContent=tr('Watch on YouTube ↗');
+      return;
+    }
+    preview.dataset.game=project.name;
+    metadata.unobserve(preview);
+    visibility.unobserve(preview);
+    preview.querySelector('video')?.pause();
+    if(clips[i]){
+      const video=document.createElement('video');
+      video.controls=video.muted=video.playsInline=true;
+      video.preload='metadata';
+      video.poster='media/'+project.image+'.webp';
+      video.dataset.src='media/video'+clips[i]+'.mp4';
+      video.setAttribute('aria-label',project.name);
+      preview.replaceChildren(video);
+      metadata.observe(preview);
+      visibility.observe(preview);
+    }else{
+      const player=document.createElement('iframe'),link=document.createElement('a');
+      player.src='https://www.youtube-nocookie.com/embed/nf9i2Hxb5Mk';
+      player.title=project.name;
+      player.allowFullscreen=true;
+      link.href='https://www.youtube.com/watch?v=nf9i2Hxb5Mk';
+      link.target='_blank';
+      link.rel='noopener noreferrer';
+      link.textContent=tr('Watch on YouTube ↗');
+      preview.replaceChildren(player,link);
+    }
+  }
   choices($('#gameList'),games,i=>{
     const project=find(games[i]);
-    $('#gamePreview').replaceChildren(artwork(project));
+    showGame(i,project);
+    $('#gameTitle').previousElementSibling.textContent=tr(project.stack);
     $('#gameTitle').textContent=project.name;
     $('#gameCopy').textContent=tr(project.text);
-    $('#openGame').onclick=()=>inspect(project);
+    $('#openGame').onclick=()=>{preview.querySelector('video')?.pause();inspect(project);};
   });
 
   const map=$('#orbits');

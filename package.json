@@ -9,6 +9,8 @@
     "test": "node --check site/languages.js && node --check site/explore.js && node --check site/main.js && node --check site/space.js && node --check site/fps.js && node scripts.mjs test"
   },
   "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
     "gsap": "3.15.0",
     "three": "0.180.0"
   },

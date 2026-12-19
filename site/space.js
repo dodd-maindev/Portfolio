@@ -62,7 +62,7 @@ export async function createSpace(canvas) {
         vec3 hue=mix(vec3(.87,.78,1.),color,u);
         vec3 ice=mix(vec3(.5,.98,1.),vec3(.68,.77,1.),career);
         hue=mix(hue,mix(ice,vec3(.88,.72,1.),contact),about);
-        float intensity=mix(.45,.83,about)-career*.32+contact*.2;
+        float intensity=(mix(.45,.83,about)-career*.32)*(1.-contact);
         float narrow=step(center.x,.01);
         opacity=mix(opacity,intensity*(1.-narrow*.58)*smoothstep(.2,1.8,-view.z),leave);
         tint=vec4(hue,opacity*(.80+.20*sin(position.x*43.)));
@@ -78,11 +78,17 @@ export async function createSpace(canvas) {
   points.frustumCulled = false;
   scene.add(points);
   // Keep the expensive transparent framebuffer small. Text and photos remain full resolution.
-  let w,h,slow=0,limit=innerWidth<760 ? 370000 : 820000;
+  let w,h,empty=false,slow=0,limit=innerWidth<760 ? 370000 : 820000;
   canvas.addEventListener('webglcontextlost',()=>{canvas.hidden=true;});
   canvas.addEventListener('webglcontextrestored',()=>{canvas.hidden=false;});
   return (phase,width,height,dx,dy,exit,chapter,scroll)=>{
     if(canvas.hidden) return;
+    if(chapter>=3){
+      if(!empty) renderer.clear();
+      empty=true;
+      return;
+    }
+    empty=false;
     const start = performance.now();
     if(width!==w || height!==h){
       w=width; h=height;

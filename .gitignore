@@ -27,3 +27,10 @@ yarn-error.log*
 /site/media/three.js
 /site/media/core.js
 /site/media/gsap.js
+/site/media/robot.glb
+/site/media/GLTFLoader.js
+/site/media/BufferGeometryUtils.js
+
+/site/media/video[234].mp4
+/site/media/*.woff2
+/site/media/*-license.txt
