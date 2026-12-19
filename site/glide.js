@@ -1,0 +1,131 @@
+// Desktop wheel input drives a single tween. Touch keeps the browser's momentum.
+// Resolve only unfinished scene transitions, leaving long text freely scrollable.
+export function landing(y, direction, origin, {distance, height, stops, end}) {
+  const marks = [0, distance/2, distance, stops[0]];
+  const limit = value=>Math.max(0,Math.min(value,end));
+  if(y < stops[0]){
+    const next = marks.findIndex(mark=>mark>=y);
+    if(next<=0) return 0;
+    const low=marks[next-1], high=marks[next];
+    if(high-y<2) return high;
+    if(y-low<2) return low;
+    // A tiny overshoot after momentum should not skip another chapter.
+    if(direction>0) return y-low<35 && origin<low-10 ? low : high;
+    return high-y<35 && origin>high+10 ? high : low;
+  }
+  for(const top of stops.slice(1)){
+    const start=top-height*.87;
+    const finish=Math.min(end,top-height*.11);
+    if(y>start && y<finish){
+      // Leave the last lines of a tall section visible when entering it from below.
+      return limit(direction>0 ? top : top-height);
+    }
+  }
+  return limit(y);
+}
+
+export function createGlide(layout, motion) {
+  let tween, target=0, timer, origin=0, direction=0, touch=false, native=false;
+  const blocked=()=>motion.matches || !!document.querySelector('dialog[open]');
+  function cancel(){
+    clearTimeout(timer);
+    tween?.kill();
+    tween=undefined;
+    native=false;
+  }
+  let speed=0;
+  function go(to, duration, ease='power2.out'){
+    cancel();
+    target=Math.min(layout().end,Math.max(0,to));
+    if(Math.abs(target-scrollY)<1) return;
+    const state={y:scrollY};
+    let previous=state.y, stamp=performance.now();
+    speed=0;
+    tween=gsap.to(state,{
+      y:target,duration,ease,
+      onUpdate:()=>{
+        const now=performance.now();
+        const dt=now-stamp;
+        if(dt>=4){
+          speed=(state.y-previous)*1000/dt;
+          previous=state.y;
+          stamp=now;
+        }
+        window.scrollTo({top:state.y,behavior:'instant'});
+      },
+      onComplete:()=>{tween=undefined;}
+    });
+  }
+  function finish(){
+    if(touch || blocked() || !direction) return;
+    const at=tween ? target : scrollY;
+    const dest=landing(at,direction,origin,layout());
+    native=false;
+    if(Math.abs(dest-at)>1){
+      const ratio=Math.abs(scrollY-dest)/layout().height;
+      const duration=Math.min(1.15,.45+ratio*.60);
+      // Cubic Hermite easing preserves the incoming velocity and ends at rest.
+      const slope=tween ? Math.max(0,Math.min(3,speed*duration/(dest-scrollY))) : 0;
+      go(dest,duration,t=>t*t*(3-2*t)+slope*t*(1-t)**2);
+    }
+  }
+  function settleAfter(ms){
+    clearTimeout(timer);
+    timer=setTimeout(finish,ms);
+  }
+  let lastWheel=-Infinity;
+  window.addEventListener('wheel',event=>{
+    if(blocked() || event.ctrlKey || event.metaKey || event.shiftKey || !event.cancelable ||
+       Math.abs(event.deltaX)>=Math.abs(event.deltaY)) return;
+    const now=performance.now();
+    const sign=Math.sign(event.deltaY);
+    const continuing=now-lastWheel<150 && direction===sign;
+    if(!continuing) origin=scrollY;
+    lastWheel=now;
+    direction=sign;
+    const unit=[1,18,layout().height][event.deltaMode]||1;
+    const delta=event.deltaY*unit;
+    const base=continuing && tween ? target : scrollY;
+    event.preventDefault();
+    go(base+delta,.58);
+    settleAfter(150);
+  },{passive:false});
+  function beginNative(){
+    cancel();
+    origin=scrollY;
+    direction=0;
+    native=true;
+  }
+  window.addEventListener('touchstart',()=>{
+    touch=true;
+    beginNative();
+  },{passive:true});
+  function release(event){
+    if(event.touches.length) return;
+    touch=false;
+    if(native && Math.abs(scrollY-origin)>5) settleAfter(130);
+  }
+  window.addEventListener('touchend',release,{passive:true});
+  window.addEventListener('touchcancel',release,{passive:true});
+  window.addEventListener('scroll',()=>{
+    if(!native || tween) return;
+    direction=Math.sign(scrollY-origin);
+    if(!touch && direction) settleAfter(130);
+  },{passive:true});
+  window.addEventListener('pointerdown',event=>{
+    if(event.pointerType!=='touch') cancel();
+  },{passive:true});
+  window.addEventListener('keydown',event=>{
+    if(event.key==='Escape') cancel();
+    if(['ArrowUp','ArrowDown','PageUp','PageDown',' ','Home','End'].includes(event.key) &&
+        !blocked() && !event.target.closest('input,textarea,button,select,[contenteditable]')) beginNative();
+  });
+  // Mobile browser chrome can change height during a fling.
+  let viewportWidth=innerWidth;
+  window.addEventListener('resize',()=>{
+    if(innerWidth!==viewportWidth) cancel();
+    viewportWidth=innerWidth;
+  });
+  motion.addEventListener('change',cancel);
+  return {go,cancel};
+}

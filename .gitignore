@@ -24,3 +24,6 @@ yarn-error.log*
 
 # environment variables
 .env
+/site/media/three.js
+/site/media/core.js
+/site/media/gsap.js

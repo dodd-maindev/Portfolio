@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070712">
+<title>Đào Đức Độ — Software Engineer &amp; AI Researcher</title>
+<meta name="description" content="Selected work by Đào Đức Độ, a software engineer in Hanoi working across applied AI, mobile apps, web platforms and games.">
+<link rel="icon" href="mark.svg">
+<link rel="preload" as="image" href="media/0.webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="media/gsap.js"></script>
+<script defer src="languages.js"></script>
+<script defer src="main.js"></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to projects</a>
+<header>
+<a class="brand" href="#home" aria-label="Đào Đức Độ home"><img width="55" height="34" src="mark.svg" alt="DD"><span class="meens"><img src="media/meens.png" width="287" height="166" alt="MEENS"></span></a>
+<nav id="nav"><a href="#home" aria-current="location">Home</a><a href="#work">Projects</a><a href="#research">Research</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#experience">Experience</a></nav>
+<label class="language">
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.4" ry="10"/><path d="M2 12H22"/></svg>
+<span id="langCode">EN</span>
+<select id="language" aria-label="Language"><option lang="vi" value="vi">Tiếng Việt</option><option lang="en" value="en" selected>English</option><option lang="ja" value="ja">日本語</option></select>
+</label>
+<a class="pill talk" href="#contact">Let's talk <span>↗</span></a>
+<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation"><i></i><i></i></button>
+</header>
+<div class="universe" aria-hidden="true">
+  <div class="vistas">
+    <img src="media/orbit.webp" fetchpriority="low" alt="">
+    <img src="media/ice.webp" fetchpriority="low" alt="">
+    <img src="media/1.webp" fetchpriority="low" alt="">
+    <img src="media/0.webp" alt="">
+  </div>
+  <div id="depth"><div id="landscape"><img src="media/0.webp" fetchpriority="high" alt=""><img src="media/1.webp" fetchpriority="low" alt=""><img src="media/2.webp" fetchpriority="low" alt=""></div><div id="stars"></div></div>
+  <canvas id="space" aria-hidden="true"></canvas>
+</div>
+<main>
+<section id="home">
+<div class="stage">
+<div class="intro chapter">
+<div class="label"><b></b>Hello, I'm</div>
+<h1>Đào Đức Độ<span>.</span></h1>
+<p>Software Engineer <em>&amp;</em> <strong>AI Researcher</strong></p>
+<div class="actions">
+<a class="pill primary" href="#work">Explore projects <span>↓</span></a>
+<a class="github" href="https://github.com/dodd-maindev"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.3 0 0 1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 3 .1 3.3.8.8 1.3 1.9 1.3 3.2 0 4.7-2.8 5.7-5.5 6 .4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"/></svg>GitHub <span>↗</span></a>
+</div></div>
+<div class="chapter story" inert>
+  <div class="label"><b></b>ViPA-Fi / Research</div>
+  <h2>Motion in<br>the signal<span>.</span></h2>
+  <p>Can Wi-Fi tell where your hands are? We used changes in radio signals to estimate the position of 17 joints without a camera.</p>
+  <button class="pill primary" data-case="0">Explore the research ↗</button>
+</div>
+<div class="chapter story" inert>
+  <div class="label"><b></b>TSA &amp; HSA / Engineering</div>
+  <h2>Beyond the<br>exam score<span>.</span></h2>
+  <p>I built and run an exam platform with 5,500+ registered users. Learners can work through a test, revisit mistakes and ask for an explanation.</p>
+  <button class="pill primary" data-case="2">Explore the platform ↗</button>
+</div>
+<div class="controls">
+<button id="sound" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Sound off</button>
+<button class="scroll"><i></i>Scroll to explore</button>
+<div class="scenes"><div aria-live="polite" id="number">01</div><div class="track"><i></i></div>03
+<button class="circle" aria-label="Previous scene">←</button><button class="circle" aria-label="Next scene">→</button>
+</div></div>
+</div>
+</section>
+<section id="work" class="page">
+<div class="label"><b></b>01 / Projects</div>
+<h2>Selected work<span>.</span></h2>
+<div id="filters" aria-label="Filter projects" role="group"></div>
+<div id="gallery"></div>
+<button class="pill" id="more">Show all projects ↓</button>
+</section>
+<section id="research" class="page deep">
+<div class="label"><b></b>02 / Medical AI</div>
+<h2>When models disagree<span>.</span></h2>
+<p class="lead">Two radiologists can draw different boundaries around the same nodule. Three views of the same scan can make a model too confident. My research explores what a prediction can tell us about that uncertainty.</p>
+<div class="papers">
+<div>
+<small>01 / Lung CT · LIDC-IDRI</small>
+<h3>AEDL-MUS-Net</h3>
+<p>I redesigned a segmentation network to see each lung nodule at two scales. Three CT windows expose different tissue details, but they share a source. Treating them as independent evidence inflated confidence.</p>
+<p>I switched to Jøsang averaging and checked the result against multiple readers. The model’s conflict map could predict where radiologists disagreed, with an AUROC of 0.8125.</p>
+<div class="metric"><strong>88.12%</strong> Dice score across 5 patient-level folds</div>
+<button class="pill" data-project="AEDL-MUS-Net">See the experiments ↗</button>
+</div>
+<div>
+<small>02 / Retinal imaging · FGADDR</small>
+<h3>OLAP</h3>
+<p>A severity grade alone doesn’t show which parts of a retinal image informed the decision. I built a model that grades diabetic retinopathy on a five-level scale and locates four types of lesions.</p>
+<p>I combined fine image detail with a graph of related clinical concepts. I then ran nine configurations across ten folds to isolate what each component contributed.</p>
+<div class="metric"><strong>94.96%</strong> Disease AUC on 3,237 FGADDR images</div>
+<button class="pill" data-project="OLAP">See the evaluation ↗</button>
+</div>
+</div>
+<p class="note">Results from my research experiments. These are separate tasks and datasets. The scores don’t establish clinical performance.</p>
+</section>
+<section id="systems" class="page deep">
+<div class="label"><b></b>03 / System design</div>
+<h2>Behind the storefront<span>.</span></h2>
+<p class="lead">I built the BoxTStore ecosystem solo, from the brand site and storefront to the admin backend. A simple question shaped the architecture. What needs to finish before the shopper can move on?</p>
+<div class="pipeline">
+<div id="steps" role="group" aria-label="Explore BoxTStore architecture"></div>
+<div id="architecture" aria-live="polite"></div>
+</div>
+<div class="actions"><a href="https://boxtstore.vn" class="pill">BoxTStore ↗</a><a href="https://decemt.vn">Decemt ↗</a></div>
+</section>
+<section id="about" class="page split">
+<div><div class="label"><b></b>04 / About</div><h2>About me<span>.</span></h2>
+<a class="pill cv" href="Dao-Duc-Do.pdf" download>Download CV ↓</a></div>
+<div><p>I'm Đào Đức Độ, and I go by MEENS in English. I’m a software engineer and final-year IT student based in Hanoi, Vietnam.</p>
+<p>Games were a place for me to experiment with input and feedback. In one Unity project, I connected Python to a C# car controller so a player could steer with hand gestures. In another, answering a question moved the story forward.</p>
+<p>Working on web products brought a different kind of feedback. Running my own exam platform means seeing where a learner gets stuck, from reading a formula to understanding a wrong answer. That’s why I put explanations and discussion alongside scoring.</p>
+<p>I also build software that brings trained models into applications. On the Maemuki iOS app, that meant storing CNN weights in a custom binary format and running inference through a native engine inside Flutter.</p>
+<small>What I want to explore next</small>
+<p>I’m interested in building tools that AI agents can use. In particular, how can a tool show an agent what changed, what failed and whether it should try again?</p>
+<small>Education</small><h3>VNU International School</h3>
+<p>Vietnam National University, Hanoi<br>B.S. in Information Technology · GPA 3.4 / 4.0<br>Expected graduation · August 2027</p>
+<small>Languages</small>Vietnamese · Native<br>English · B2, technical reading</div>
+</section>
+<section id="skills" class="page deep">
+<div class="sky" aria-hidden="true"></div>
+<div class="label"><b></b>05 / Interactive skills</div>
+<h2>Skills in orbit<span>.</span></h2>
+<p>Choose a planet to see the tools I use, how I work and a project where I put them into practice.</p>
+<div class="observatory">
+<div id="orbits" role="group" aria-label="Nine skill planets"><div class="sun"></div></div>
+<div class="planetInfo">
+<div id="planetText" aria-live="polite"></div>
+<div class="planetNav"><button class="circle" aria-label="Previous skill">←</button><span id="planetIndex"></span><button class="circle" aria-label="Next skill">→</button></div>
+</div></div>
+<div id="planetList" role="group" aria-label="Skill topics"></div>
+</section>
+<section id="experience" class="page">
+<div class="label"><b></b>06 / Career</div><h2>Experience<span>.</span></h2>
+<p class="lead">Eleven months in two engineering roles taught me how to take a feature from an initial request to production, and how to change an existing system without losing what already works.</p>
+<article><small>8 months · Partner projects</small><div><h3>MTS Digital School</h3>Software Engineer<p>I worked directly from partner requirements to build products from scratch. I took responsibility for implementation, production deployment and maintenance after release.</p><p>My work also included a retrieval-augmented generation pipeline, a classification workflow with YOLO pre-detection and on-device inference for mobile software.</p></div></article>
+<article><small>3 months · Product team</small><div><h3>mindX Technology School</h3>Fresher Software Engineer<p>I worked in an existing product codebase, traced bugs in legacy features, built new functionality and deployed changes to production.</p></div></article>
+</section>
+<section id="games" class="page deep">
+<div class="label"><b></b>07 / Game development</div>
+<h2>Play &amp; experiments<span>.</span></h2>
+<div class="arcade"><div id="gamePreview"></div>
+<div><small>Unity · C# · Python</small><h3 id="gameTitle"></h3><p id="gameCopy"></p>
+<button class="pill" id="openGame">Project details ↗</button></div></div>
+<div id="gameList" role="group" aria-label="Select a game"></div>
+</section>
+<section id="contact" class="page">
+<div class="label"><b></b>08 / Contact</div><h2>Let’s talk<span>.</span></h2>
+<p>For software engineering roles, research collaborations or a conversation about AI tools, reach me in Hanoi or by email.</p>
+<a href="mailto:Dodao2005@gmail.com">Dodao2005@gmail.com ↗</a>
+<div class="actions"><a class="pill" href="Dao-Duc-Do.pdf" download>Download CV ↓</a><a href="https://www.linkedin.com/in/%C4%91%E1%BB%99-%C4%91%C3%A0o-377926298/">LinkedIn ↗</a></div>
+<footer><a href="https://github.com/dodd-maindev">GitHub ↗</a><a href="https://www.instagram.com/dok.dao/">Instagram ↗</a><a href="https://www.facebook.com/oao.305534">Facebook ↗</a><a href="#home">Back to top ↑</a></footer>
+</section>
+</main>
+<dialog aria-labelledby="title"><button class="circle" aria-label="Close details">×</button><div id="visual"></div><div class="details"><small></small><h3 id="title"></h3><p></p><div id="study"></div><a class="pill primary"></a></div></dialog>
+</body></html>
