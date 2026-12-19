@@ -5,16 +5,29 @@ async function prepare(canvas,painted){
     try{
       worker=new Worker(new URL('./robot-worker.js',import.meta.url),{type:'module'});
       const offscreen=canvas.transferControlToOffscreen();
+      let busy=false,latest;
+      function send(state){
+        if(busy){latest=state;return;}
+        busy=true;
+        worker.postMessage(state);
+      }
       await new Promise((resolve,reject)=>{
         worker.onerror=reject;
         worker.onmessage=({data})=>{
           if(data==='ready') resolve();
-          else if(data==='painted') painted();
+          else if(data==='painted'){
+            busy=false;
+            painted();
+            if(latest){
+              send(latest);
+              latest=undefined;
+            }
+          }
           else reject(new Error('Worker renderer unavailable'));
         };
         worker.postMessage({canvas:offscreen},[offscreen]);
       });
-      return {canvas,draw:state=>worker.postMessage(state)};
+      return {canvas,draw:send};
     }catch{
       worker?.terminate();
       const replacement=canvas.cloneNode();

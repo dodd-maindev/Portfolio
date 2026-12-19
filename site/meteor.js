@@ -12,6 +12,11 @@ function sprite(color){
   glow.addColorStop(1,color+'00');
   ctx.fillStyle=glow;
   ctx.fillRect(0,0,48,48);
+  // Bake the bright core into the glow so each trail sample uses one draw call.
+  ctx.fillStyle=color==='#ff9133'?'#ffcf78':'#e5d9ff';
+  ctx.beginPath();
+  ctx.arc(24,24,3.25,0,Math.PI*2);
+  ctx.fill();
   return tile;
 }
 
@@ -56,13 +61,9 @@ export function mountMeteor(mode){
         if(strength<.02) break;
         const x=center+a.x-head.x+dx*u, y=center+a.y-head.y+dy*u;
         const radius=2+10*strength;
-        ctx.globalAlpha=.52*strength;
+        ctx.globalAlpha=.72*strength;
         ctx.drawImage(a.warm?gold:strength>.68?ice:violet,x-radius,y-radius,radius*2,radius*2);
-        ctx.globalAlpha=.88*strength;
-        ctx.fillStyle=a.warm?'#ffcf78':'#e5d9ff';
-        ctx.beginPath();
-        ctx.arc(x,y,1.4*strength+.22,0,Math.PI*2);
-        ctx.fill();
+
       }
       // Stable dust positions instead of new random particles on each frame.
       if(b.dust){

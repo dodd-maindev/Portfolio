@@ -44,10 +44,26 @@ export function touchLanding(y,direction,origin,layout){
 
 export function createGlide(layout, motion) {
   let fromTouch=false;
+  let wheelFrame=0, wheelY=0, wheelTime=0;
+  let lastWheel=-Infinity;
+  // One moving target per gesture, independent of wheel event frequency.
+  function advanceWheel(now){
+    const dt=Math.max(1,Math.min(48,now-wheelTime));
+    wheelTime=now;
+    const delta=(target-wheelY)*(1-Math.exp(-dt/138));
+    speed=delta*1000/dt;
+    wheelY+=delta;
+    const done=Math.abs(target-wheelY)<.45;
+    window.scrollTo({top:done?target:wheelY,behavior:'instant'});
+    wheelFrame=done?0:requestAnimationFrame(advanceWheel);
+  }
   let tween, target=0, timer, origin=0, direction=0, touch=false, native=false;
   const blocked=()=>motion.matches || !!document.querySelector('dialog[open]');
   function cancel(){
     clearTimeout(timer);
+    if(wheelFrame) cancelAnimationFrame(wheelFrame);
+    wheelFrame=0;
+    lastWheel=-Infinity;
     tween?.kill();
     tween=undefined;
     native=false;
@@ -77,7 +93,7 @@ export function createGlide(layout, motion) {
   }
   function finish(){
     if(touch || blocked() || !direction) return;
-    const at=tween ? target : scrollY;
+    const at=tween || wheelFrame ? target : scrollY;
     const heroTouch=fromTouch && native && at<layout().stops[0];
     const dest=(heroTouch?touchLanding:landing)(at,direction,origin,layout());
     native=false;
@@ -89,7 +105,7 @@ export function createGlide(layout, motion) {
       }
       const duration=Math.min(1.15,.45+ratio*.60);
       // Cubic Hermite easing preserves the incoming velocity and ends at rest.
-      const slope=tween ? Math.max(0,Math.min(3,speed*duration/(dest-scrollY))) : 0;
+      const slope=(tween || wheelFrame) && dest!==scrollY ? Math.max(0,Math.min(3,speed*duration/(dest-scrollY))) : 0;
       go(dest,duration,t=>t*t*(3-2*t)+slope*t*(1-t)**2);
     }
   }
@@ -97,21 +113,27 @@ export function createGlide(layout, motion) {
     clearTimeout(timer);
     timer=setTimeout(finish,ms);
   }
-  let lastWheel=-Infinity;
   window.addEventListener('wheel',event=>{
     if(blocked() || event.ctrlKey || event.metaKey || event.shiftKey || !event.cancelable ||
        Math.abs(event.deltaX)>=Math.abs(event.deltaY)) return;
     const now=performance.now();
     const sign=Math.sign(event.deltaY);
     const continuing=now-lastWheel<150 && direction===sign;
-    if(!continuing) origin=scrollY;
+    if(!continuing){
+      cancel();
+      origin=scrollY;
+    }
     lastWheel=now;
     direction=sign;
     const unit=[1,18,layout().height][event.deltaMode]||1;
     const delta=event.deltaY*unit;
-    const base=continuing && tween ? target : scrollY;
     event.preventDefault();
-    go(base+delta,.58);
+    target=Math.min(layout().end,Math.max(0,(continuing?target:scrollY)+delta));
+    if(!wheelFrame){
+      wheelY=scrollY;
+      wheelTime=now;
+      wheelFrame=requestAnimationFrame(advanceWheel);
+    }
     settleAfter(150);
   },{passive:false});
   function beginNative(isTouch=false){

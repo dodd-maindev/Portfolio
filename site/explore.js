@@ -162,6 +162,9 @@ export function setup(projects,inspect,tr,projectMeta){
   });
   // Scroll drives orbital movement. No idle animation loop.
   let last;
+  const tilt=-Math.PI/10;
+  const cosTilt=Math.cos(tilt),sinTilt=Math.sin(tilt);
+  const depths=[];
   const sky=$('#skills .sky');
   return progress=>{
     if(progress===last) return;
@@ -171,10 +174,15 @@ export function setup(projects,inspect,tr,projectMeta){
       const angle=planets[i][4]*Math.PI/180+progress*(.68-.025*i);
       const r=16+4.35*i;
       const x=r*Math.cos(angle), y=r*Math.sin(angle)*.67;
-      const tilt=-Math.PI/10;
-      body.style.setProperty('--scale',1+Math.sin(angle)*.15);
-      body.style.zIndex=Math.round(50+y);
-      body.style.transform='translate(-50%,-50%) translate('+(x*Math.cos(tilt)-y*Math.sin(tilt))+'cqw,'+(x*Math.sin(tilt)+y*Math.cos(tilt))+'cqw)';
+      const depth=Math.round(50+y);
+      if(depths[i]!==depth){
+        depths[i]=depth;
+        body.style.zIndex=depth;
+      }
+      const left=(x*cosTilt-y*sinTilt).toFixed(3);
+      const top=(x*sinTilt+y*cosTilt).toFixed(3);
+      const scale=(1+Math.sin(angle)*.15).toFixed(3);
+      body.style.transform='translate(-50%,-50%) translate3d('+left+'cqw,'+top+'cqw,0) scale('+scale+')';
     });
   };
 }

@@ -40,7 +40,9 @@ function measure(){
   const filterHeight=filters.offsetHeight;
   const galleryTop=stops[0]+gallery.offsetTop;
   filterStart=galleryTop-filterHeight-parseFloat(getComputedStyle(filters).marginBottom);
-  tiles=[...gallery.children].map(el=>({el,top:stops[0]+el.offsetTop,size:el.offsetHeight}));
+  tiles=[...gallery.children].map(el=>({
+    el,top:(el.offsetParent===gallery?galleryTop:stops[0])+el.offsetTop,size:el.offsetHeight
+  }));
   schedule();
 }
 function travel(index) {
@@ -106,12 +108,35 @@ document.addEventListener('keydown', event=>{
 });
 
 
+// Pointer parallax shares the current scene without replaying scroll/layout work.
+let pointerDirty=false, scrollDirty=true, lastY=-1, lastExit, lastReading;
+let depthPhase=0,depthExit=0,depthChapter=0,depthScroll=0;
+function drawSpace(){
+  if(draw && !motion.matches && !document.hidden){
+    draw(depthPhase,width,height,pointerX,pointerY,depthExit,depthChapter,depthScroll);
+  }
+}
 let lastSection, queued = false, lastFrame=0, visualPhase;
 function updateScroll(now) {
   queued = false;
 
   const y = Math.max(0,scrollY);
-  const active = sections[stops.filter(top=>top<=y+height*.36).length];
+  if(pointerDirty){
+    pointerDirty=false;
+    if(y<stops[0]){
+      landscape.style.transform='translate3d('+pointerX*10+'px,'+pointerY*10+'px,0)';
+      stars.style.transform='translate3d('+pointerX*32+'px,'+pointerY*32+'px,0)';
+    }
+    if(!scrollDirty && y===lastY){
+      drawSpace();
+      return;
+    }
+  }
+  scrollDirty=false;
+  lastY=y;
+  let sectionIndex=0;
+  while(sectionIndex<stops.length && stops[sectionIndex]<=y+height*.36) sectionIndex++;
+  const active = sections[sectionIndex];
   if (active !== lastSection) {
     nav.forEach(link=>{
       if (link.hash === '#'+({systems:'work',games:'work'}[active.id]||active.id)) link.setAttribute('aria-current','location');
@@ -120,7 +145,7 @@ function updateScroll(now) {
     lastSection = active;
   }
 
-  header.classList.toggle('fixed',scrollY>distance+40);
+  header.classList.toggle('fixed',y>distance+40);
   const away = y >= stops[0];
   hero.classList.toggle('away',away);
   depth.classList.toggle('away',away);
@@ -140,8 +165,10 @@ function updateScroll(now) {
   const phase=visualPhase;
   paint(phase);
   const exit = ease((y-distance)/height);
-  stage.style.opacity=1-exit;
-  depth.style.opacity=1-exit;
+  if(lastExit!==exit){
+    lastExit=exit;
+    stage.style.opacity=depth.style.opacity=1-exit;
+  }
   const reduced=motion.matches;
   const travelY=(y-distance)/height;
   let chapter=0;
@@ -161,19 +188,34 @@ function updateScroll(now) {
     }
     const skillY=y-stops[skillsIndex];
     if(skillY>-height && y<stops[vistaPages[2]]) orbitScroll?.(reduced ? 0 : skillY/height);
-    backgrounds.style.setProperty('--reading',clamp(chapter)*clamp(3-chapter));
-    for(const {el,top,size} of tiles){
-      if(y+height<top-60 || y>top+size+60) continue;
+    const reading=clamp(chapter)*clamp(3-chapter);
+    if(lastReading!==reading){
+      lastReading=reading;
+      backgrounds.style.setProperty('--reading',reading);
+    }
+    for(const tile of tiles){
+      const {el,top,size}=tile;
+      const nearby=y+height>=top-220 && y<=top+size+120;
+      if(tile.nearby!==nearby){
+        tile.nearby=nearby;
+        el.style.willChange=nearby && !reduced?'transform':'';
+      }
+      if(!nearby) continue;
       const enter=ease((y+height-top+20)/Math.min(320,height*.42));
+      if(tile.enter===enter && tile.reduced===reduced) continue;
+      tile.enter=enter; tile.reduced=reduced;
       el.style.transform=reduced?'none':'perspective(1200px) translateY('+(1-enter)*35+'px) translateZ('+((enter-1)*85)+'px)';
     }
   }
 
-  if(!reduced && !document.hidden) {
-    draw?.(phase,width,height,pointerX,pointerY,exit,chapter,Math.max(0,travelY));
-  }
+  depthPhase=phase;
+  depthExit=exit;
+  depthChapter=chapter;
+  depthScroll=Math.max(0,travelY);
+  drawSpace();
 }
-function schedule() {
+function schedule(pointerOnly=false) {
+  if(pointerOnly!==true) scrollDirty=true;
   if (!queued) requestAnimationFrame(updateScroll);
   queued = true;
 }
@@ -212,22 +254,31 @@ for(let i=0;i<68;i++){
   stars.append(star);
 }
 function pan(x,y) {
-  pointerX=x; pointerY=y; schedule();
-  if(hero.classList.contains("away")) return;
-  for(const [layer,amount] of [[landscape,10],[stars,32]]) {
-    layer.style.transform = 'translate('+x*amount+'px,'+y*amount+'px)';
-  }
+  pointerX=x; pointerY=y;
+  pointerDirty=true;
+  if(depthChapter<3) schedule(true);
 }
 document.onpointermove = e=>{
   if(!motion.matches && !modal.open && e.pointerType==='mouse') pan(e.clientX/innerWidth-.5,e.clientY/innerHeight-.5);
 };
 document.documentElement.onpointerleave = ()=>pan(0,0);
+// Read the hovered card once per frame, before changing its transform.
+let tiltFrame=0,tiltCard,tiltX,tiltY;
 gallery.onpointermove = event=>{
-  const card=event.target.closest('.card');
-  if(!card || motion.matches || event.pointerType!=='mouse') return;
-  const rect=card.getBoundingClientRect();
-  card.style.setProperty('--rx',((.5-(event.clientY-rect.y)/rect.height)*7)+'deg');
-  card.style.setProperty('--ry',(((event.clientX-rect.x)/rect.width-.5)*8)+'deg');
+  if(motion.matches || event.pointerType!=='mouse') return;
+  tiltCard=event.target.closest('.card');
+  if(!tiltCard) return;
+  tiltX=event.clientX;
+  tiltY=event.clientY;
+  if(tiltFrame) return;
+  tiltFrame=requestAnimationFrame(()=>{
+    tiltFrame=0;
+    if(!tiltCard?.isConnected) return;
+    const rect=tiltCard.getBoundingClientRect();
+    if(!rect.width || !rect.height) return;
+    tiltCard.style.setProperty('--rx',((.5-(tiltY-rect.y)/rect.height)*7).toFixed(2)+'deg');
+    tiltCard.style.setProperty('--ry',(((tiltX-rect.x)/rect.width-.5)*8).toFixed(2)+'deg');
+  });
 };
 if(!motion.matches) {
   [...$('.intro').children].forEach((item,index)=>{
@@ -441,6 +492,7 @@ const studies = {
 };
 
 // Parametric line illustrations for projects without a public screenshot.
+const illustrations=new Map();
 function artwork(project) {
   const art = document.createElement('div');
   art.className = 'art';
@@ -464,12 +516,24 @@ function artwork(project) {
     if(project.category==='Web') img.className = 'screen';
     art.append(img);
   } else {
+    const cached=illustrations.get(project);
+    if(cached){
+      art.append(cached.cloneNode());
+      return art;
+    }
     const n = projects.indexOf(project);
     const lines = Array.from({length:56},(_,i)=>{
       if(n===0) return '<path d="M-10 '+(120+i*2)+' C200 390 200 '+(-200+i*6)+' 420 '+(135+i*2)+' S670 '+(290-i*6)+' 820 160"/>';
       return '<ellipse cx="400" cy="195" rx="'+(120+n*9)+'" ry="'+(38+i*1.9)+'" transform="rotate('+(i*(n+1))+ ' 400 195)"/>';
     });
-    art.innerHTML = '<svg viewBox="0 0 800 390" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-opacity=".65">'+lines.join('')+'</svg>';
+    const svg='<svg viewBox="0 0 800 390" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#fff" stroke-opacity=".65">'+lines.join('')+'</svg>';
+    const image=new Image();
+    image.decoding='async';
+    image.className='line-art';
+    image.alt='';
+    image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="780" '));
+    illustrations.set(project,image);
+    art.append(image);
   }
   return art;
 }
@@ -503,25 +567,48 @@ function inspect(project) {
 $('dialog button').onclick = ()=>modal.close();
 modal.onclick = e=>{if(e.target===modal) modal.close();};
 
+// Decode each card ahead of the entry transform, including newly expanded rows.
+const prepareArt=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(!isIntersecting) continue;
+    prepareArt.unobserve(target);
+    for(const img of target.querySelectorAll('img')){
+      img.loading='eager';
+      img.decode().catch(()=>{});
+    }
+  }
+},{rootMargin:'100% 0px'});
+const cards=new Map();
 let filter = 'All', expanded = false;
 const more = $('#more');
 function render() {
   const list = projects.filter(p=>filter==='All'||p.category===filter);
-  $('#gallery').replaceChildren(...list.slice(0,expanded?list.length:4).map(project=>{
-    const card = document.createElement('button');
-    card.className = 'card';
-    const title = document.createElement('b');
-    title.textContent = project.name;
-    const meta = document.createElement('small');
-    meta.textContent = projectMeta(project);
-    card.append(artwork(project),meta,title);
-    card.onclick = ()=>inspect(project);
+  prepareArt.disconnect();
+  const visible=list.slice(0,expanded?list.length:4);
+  const rows=visible.map(project=>{
+    let card=cards.get(project);
+    if(!card){
+      card=document.createElement('button');
+      card.className='card';
+      const title=document.createElement('b');
+      title.textContent=project.name;
+      card.append(artwork(project),document.createElement('small'),title);
+      card.onclick=()=>inspect(project);
+      cards.set(project,card);
+    }
+    card.querySelector('small').textContent=projectMeta(project);
+    prepareArt.observe(card);
     return card;
-  }));
+  });
+  // Keep common cards mounted when expanding or collapsing the list.
+  for(let i=0;i<rows.length;i++){
+    if(gallery.children[i]!==rows[i]) gallery.insertBefore(rows[i],gallery.children[i]||null);
+  }
+  while(gallery.children.length>rows.length) gallery.lastElementChild.remove();
   more.hidden = list.length<=4;
   more.textContent = locale(expanded?'Show fewer ↑':'View all '+list.length+' projects ↓');
   for(const el of $('#filters').children) el.setAttribute('aria-pressed',filter===el.dataset.category);
-  schedule();
+  measure();
 }
 for(const category of ['All',...new Set(projects.map(p=>p.category))]){
   const button = document.createElement('button');
@@ -549,7 +636,6 @@ function localizeControls(){
   sound.lastChild.textContent=locale(sound.getAttribute('aria-pressed')==='true'?'Sound on':'Sound off');
   for(const button of filters.children) button.textContent=locale(button.dataset.category);
   render();
-  measure();
 }
 window.addEventListener('portfolio-language',localizeControls);
 sound.lastChild.textContent=locale('Sound off');
