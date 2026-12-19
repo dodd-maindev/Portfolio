@@ -39,7 +39,7 @@ function choices(root, names, change,translate=s=>s){
   return select;
 }
 
-export function setup(projects,inspect,tr){
+export function setup(projects,inspect,tr,projectMeta){
   const $=selector=>document.querySelector(selector);
   const find=name=>projects.find(p=>p.name===name);
   document.querySelectorAll('[data-project]').forEach(button=>{
@@ -120,7 +120,7 @@ export function setup(projects,inspect,tr){
   choices($('#gameList'),games,i=>{
     const project=find(games[i]);
     showGame(i,project);
-    $('#gameTitle').previousElementSibling.textContent=tr(project.stack);
+    $('#gameTitle').previousElementSibling.textContent=projectMeta(project);
     $('#gameTitle').textContent=project.name;
     $('#gameCopy').textContent=tr(project.text);
     $('#openGame').onclick=()=>{preview.querySelector('video')?.pause();inspect(project);};

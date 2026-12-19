@@ -75,6 +75,8 @@ const messages = new Map([
   ["Fresher Software Engineer",["Kỹ sư phần mềm mới vào nghề","ジュニアソフトウェアエンジニア"]],
   ["I worked in an existing product codebase, traced bugs in legacy features, built new functionality and deployed changes to production.",["Mình tìm nguyên nhân và sửa lỗi trong mã nguồn cũ, phát triển tính năng mới và đưa các thay đổi lên môi trường thật.","既存のコードを調査して不具合を修正し、新機能を実装して本番に反映しました。"]],
   ["07 / Game development",["07 / Phát triển game","07 / ゲーム開発"]],
+  ["First year at university",["Năm nhất đại học","大学1年生"]],
+  ["I started building all four of these games in 2023, during my first year at university.",["Mình bắt đầu làm cả bốn game này từ năm 2023, khi còn là sinh viên năm nhất đại học.","この4作品はいずれも、大学1年生だった2023年に制作を始めました。"]],
   ["Play & experiments",["Game & thử nghiệm","ゲームと実験"]],
   ["Project details ↗",["Chi tiết dự án ↗","プロジェクト詳細 ↗"]],
   ["08 / Contact",["08 / Liên hệ","08 / 連絡先"]],

@@ -251,14 +251,23 @@ sound.onclick=()=>{
   audio.play().catch(()=>soundState(!audio.paused && !audio.error));
 };
 
+function projectMeta(project){
+  const stack=locale(project.stack);
+  if(!project.year) return stack;
+  const year=project.year===2023 && project.category==='Games'
+    ? project.year+' · '+locale('First year at university')
+    : project.year;
+  return year+'  /  '+stack;
+}
+
 const projects = [
   {name:'ViPA-Fi',category:'AI',stack:'Wi-Fi CSI · Pose estimation',color:'#6041ac',
    text:'Can a Wi-Fi signal reveal how a person moves? ViPA-Fi estimates body keypoints from channel state information. It accounts for uncertainty in individual joints and refines limb positions in stages.'},
-  {name:'BOXT',category:'Web',stack:'Next.js · TypeScript · Redis',image:'box',color:'#254982',url:'https://boxtstore.vn',
+  {name:'BOXT',category:'Web',year:2025,stack:'Next.js · TypeScript · Redis',image:'box',color:'#254982',url:'https://boxtstore.vn',
    text:'A bilingual storefront with side-by-side product comparisons. I built the specification matrix and automated Vietnamese and English translation with background jobs using BullMQ and Redis.'},
-  {name:'TSA & HSA',image:'tsa',category:'Web',stack:'React · Node.js · MongoDB',color:'#945139',url:'https://luyenthitsa.id.vn',
+  {name:'TSA & HSA',image:'tsa',category:'Web',year:2024,stack:'React · Node.js · MongoDB',color:'#945139',url:'https://luyenthitsa.id.vn',
    text:'I designed, built and operate an exam platform with over 5,500 registrations. It combines adaptive scoring with mathematical notation, live chat and an assistant that explains the answers.'},
-  {name:'Top-down Survival',category:'Games',stack:'Game design · RPG',image:'game',url:'https://github.com/dodao123/RPG-Indie-2D-Game',
+  {name:'Top-down Survival',category:'Games',year:2023,stack:'Game design · RPG',image:'game',url:'https://github.com/dodao123/RPG-Indie-2D-Game',
    text:'A survival RPG played from above. Players balance combat with gathering and managing the resources they need to survive.'},
   {name:'Offline VietQR',category:'Embedded',stack:'STM32 · ESP32 · JavaScript',color:'#197875',
    text:'An offline payment QR generator for browsers and microcontrollers. The browser and firmware use the same EMVCo data format and CRC16 checksum, so they can build a payment code without an external API.'},
@@ -268,13 +277,13 @@ const projects = [
    text:'A research project on interpretable diabetic retinopathy grading. The goal is to relate predictions to localized lesion concepts so that a reader can examine what informed a grade.'},
   {name:'Manga Reader',category:'Mobile',stack:'Mobile development · Offline storage',color:'#6748a1',url:'https://github.com/dodao123/MangaReaderApp',
    text:'A reading app with bookmarks and offline access. Readers can save their place and continue reading without an internet connection.'},
-  {name:'Edu Warrior',image:'edu',category:'Games',stack:'Game design · Education',color:'#815338',url:'https://github.com/dodao123/EduWarriorGamee',
+  {name:'Edu Warrior',image:'edu',category:'Games',year:2023,stack:'Game design · Education',color:'#815338',url:'https://github.com/dodao123/EduWarriorGamee',
    text:'An educational adventure that ties progression to solving questions. Each correct response helps the player move forward in the game.'},
   {name:'AEDL-MUS-Net',category:'AI',stack:'PyTorch · CT segmentation',color:'#165a78',
    text:'How much confidence should a segmentation model place in different views of the same CT scan? I studied this question using lung nodules in the LIDC-IDRI dataset.'},
-  {name:'Gesture Racing',category:'Games',image:'racing',stack:'Unity · C# · Python',
+  {name:'Gesture Racing',category:'Games',image:'racing',year:2023,stack:'Unity · C# · Python',
    text:'I connected Python gesture input to a Unity racing game. A player can steer with hand movements while the game handles the car’s response.'},
-  {name:'Monster Runner',category:'Games',image:'runner',stack:'Unity · C#',
+  {name:'Monster Runner',category:'Games',image:'runner',year:2023,stack:'Unity · C#',
    text:'An endless runner where a player has to decide when to avoid an obstacle and when to fight a monster while moving forward.'},
   {name:'Movie Trailer',category:'Web',image:'film',stack:'Web · Search',url:'https://movietrailerbydodao.vercel.app/',
    text:'A film discovery website with a searchable catalog and individual title pages.'},
@@ -445,7 +454,7 @@ function inspect(project) {
   glide?.cancel();
   $('#visual').replaceChildren(artwork(project));
   $('#title').textContent = project.name;
-  $('.details small').textContent = locale(project.stack);
+  $('.details small').textContent = projectMeta(project);
   $('.details p').textContent = locale(project.text);
   $('#study').replaceChildren(...studies[project.name].flatMap(([heading,body])=>{
     const title=document.createElement('h4');
@@ -477,7 +486,7 @@ function render() {
     const title = document.createElement('b');
     title.textContent = project.name;
     const meta = document.createElement('small');
-    meta.textContent = locale(project.stack);
+    meta.textContent = projectMeta(project);
     card.append(artwork(project),meta,title);
     card.onclick = ()=>inspect(project);
     return card;
@@ -518,7 +527,7 @@ function localizeControls(){
 window.addEventListener('portfolio-language',localizeControls);
 sound.lastChild.textContent=locale('Sound off');
 import('./explore.js').then(({setup})=>{
-  orbitScroll=setup(projects,inspect,locale);
+  orbitScroll=setup(projects,inspect,locale,projectMeta);
   measure();
 });
 if(benchmark) import('./fps.js');
