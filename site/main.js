@@ -1,4 +1,5 @@
 const $ = selector => document.querySelector(selector);
+const touchScreen=matchMedia('(pointer:coarse)');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const hero = $('#home');
 const header = $('header');
@@ -77,7 +78,7 @@ function paint(phase) {
     stage.dataset.scene=index;
   }
   track.style.transform='translateX('+phase*100+'%)';
-  stage.style.setProperty('--shade-opacity',clamp(phase*1.35));
+  if(width>height) stage.style.setProperty('--shade-opacity',clamp(phase*1.35));
   if(sequence) sequence.time(phase,true);
   else {
     photos.forEach((photo,i)=>photo.style.opacity=clamp(phase-i+1));
@@ -105,8 +106,8 @@ document.addEventListener('keydown', event=>{
 });
 
 
-let lastSection, queued = false;
-function updateScroll() {
+let lastSection, queued = false, lastFrame=0, visualPhase;
+function updateScroll(now) {
   queued = false;
 
   const y = Math.max(0,scrollY);
@@ -124,7 +125,19 @@ function updateScroll() {
   hero.classList.toggle('away',away);
   depth.classList.toggle('away',away);
   filters.classList.toggle('pinned',y>=filterStart-76 && y<stops[1]);
-  const phase=distance ? clamp(y/distance)*2 : Math.max(scene,0);
+  const target=distance ? clamp(y/distance)*2 : Math.max(scene,0);
+  // Smooth uneven touch updates with a time-based filter shared by GSAP and WebGL.
+  // Stop requesting frames at rest and follow direct links without interpolation.
+  const elapsed=now-lastFrame;
+  lastFrame=now;
+  if(touchScreen.matches && !motion.matches && distance && y<=distance+height*.2 &&
+     visualPhase!=null && Math.abs(target-visualPhase)<.85){
+    const dt=elapsed>90 ? 16 : elapsed;
+    visualPhase+=(target-visualPhase)*(1-Math.exp(-dt/48));
+    if(Math.abs(target-visualPhase)>.00045) schedule();
+    else visualPhase=target;
+  }else visualPhase=target;
+  const phase=visualPhase;
   paint(phase);
   const exit = ease((y-distance)/height);
   stage.style.opacity=1-exit;
@@ -165,7 +178,17 @@ function schedule() {
   queued = true;
 }
 window.addEventListener('scroll',schedule,{passive:true});
-window.addEventListener('resize',measure);
+// The mobile URL bar changes innerHeight continuously. ResizeObserver
+// handles actual content and stage size changes, including rotation.
+let viewportWidth=innerWidth;
+window.addEventListener('resize',()=>{
+  if(touchScreen.matches && viewportWidth===innerWidth){
+    end=document.documentElement.scrollHeight-innerHeight;
+    return;
+  }
+  viewportWidth=innerWidth;
+  measure();
+});
 const layoutObserver=new ResizeObserver(measure);
 [hero,...pages,filters,gallery].forEach(el=>layoutObserver.observe(el));
 document.addEventListener('visibilitychange',schedule);
@@ -287,8 +310,10 @@ const projects = [
    text:'An endless runner where a player has to decide when to avoid an obstacle and when to fight a monster while moving forward.'},
   {name:'Movie Trailer',category:'Web',image:'film',stack:'Web · Search',url:'https://movietrailerbydodao.vercel.app/',
    text:'A film discovery website with a searchable catalog and individual title pages.'},
-  {name:'Slide Album',category:'Mobile',image:'album',stack:'Mobile · Interaction design',
-   text:'A photo album interface focused on the transition between individual images.'},
+  {name:'Vườn Biết Ơn',category:'Web',image:'vbo',stack:'Next.js · TypeScript · Tailwind CSS',url:'https://vbo-5erc.vercel.app/',
+   text:'A companion website for the bilingual book Trái Tim Biết Ơn. Readers can read online, download the book or explore gratitude exercises.'},
+  {name:'Slide Album',category:'Web',image:'album',stack:'Web · Interaction design',url:'https://bnjhab.com/',
+   text:'A web photo album with smooth transitions between photos.'},
   {name:'Mobile Store',category:'Mobile',image:'shop',stack:'Mobile · E-commerce',url:'https://github.com/dodd-maindev/e-commerce-app',
    text:'A mobile shopping interface for browsing categories and inspecting product photos.'},
   {name:'Math Club',image:'math',category:'Web',stack:'Frontend · Education',color:'#204b78',url:'https://loptoancoxuan.vercel.app/',
@@ -305,6 +330,7 @@ const studies = {
   'Gesture Racing':[['From input to motion','The Python side interprets the gesture. The C# side controls how the vehicle moves in Unity. My car-controller work also included custom physics, boost behavior and NavMesh navigation.']],
   'Monster Runner':[['Timing the encounter','A jump and an attack compete for a player’s attention. The design challenge was making an incoming threat readable while the level keeps moving.']],
   'Movie Trailer':[['Finding a title','A visitor can start with a search, narrow the list and open a film’s details before choosing what to watch.']],
+  'Vườn Biết Ơn':[['From reading to practice','The practice section offers separate questionnaires for teenagers and adults. After submitting their answers, readers can review their results on a dedicated page.']],
   'Slide Album':[['Keeping your place','The slider gives each photograph its own space. A continuous transition helps the viewer follow which image is leaving and which one is arriving.']],
   'Mobile Store':[['From category to product','The home screen pairs category shortcuts with a gallery. The same browsing flow works for accessories, computer parts and household products.']],
 
@@ -433,7 +459,8 @@ function artwork(project) {
     const img = new Image();
     img.loading = 'lazy';
     img.alt = '';
-    img.src = 'media/'+project.image+'.webp';
+    img.decoding='async';
+    img.src = 'media/'+project.image+'.webp'+(project.image==='tsa'?'?v=2024-2':'');
     if(project.category==='Web') img.className = 'screen';
     art.append(img);
   } else {

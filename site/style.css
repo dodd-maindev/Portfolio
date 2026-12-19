@@ -244,7 +244,11 @@ dialog .details{padding:32px}
  #landscape img,.chapter{transform:none!important}
 }
 @media(max-aspect-ratio:1/1){
-  #landscape{mask-image:linear-gradient(black 50%,transparent 71%)}
+  /* A static fade avoids masking three moving full-screen textures per frame. */
+  #landscape:after{content:'';position:absolute;inset:50% 0 0;background:linear-gradient(transparent,#070712 42%)}
+  .universe{height:100lvh;bottom:auto}
+  #space{height:100svh}
+  #landscape{height:104svh}
 }
 /* Long-form sections */
 .page.deep{background:linear-gradient(180deg,transparent,#040617bd 12%,#050719ca 88%,transparent)}

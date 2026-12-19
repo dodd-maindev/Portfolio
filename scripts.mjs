@@ -38,7 +38,7 @@ if (mode === 'build') {
     if (path.startsWith('#')) assert(html.includes('id="'+path.slice(1)+'"'), path);
     else if (!path.includes(':')) assert(existsSync('site/'+path), path);
   }
-  for (const name of ['0','1','2','box','game','math','tsa','edu','orbit','ice','racing','runner','film','album','shop','shop2','shop3','sun','planets','nebula']) assert(existsSync('site/media/'+name+'.webp'));
+  for (const name of ['0','1','2','box','game','math','tsa','edu','orbit','ice','racing','runner','film','vbo','album','shop','shop2','shop3','sun','planets','nebula']) assert(existsSync('site/media/'+name+'.webp'));
   const external=[...html.matchAll(/<a\b[^>]*href="https?:[^>]+>/g)].map(match=>match[0]);
   const projectLink=html.match(/<div class="details">[\s\S]*?(<a [^>]+>)/)?.[1];
   for(const tag of [...external,projectLink]){
@@ -47,7 +47,7 @@ if (mode === 'build') {
   const app=readFileSync('site/main.js','utf8');
   const explorer=readFileSync('site/explore.js','utf8');
   const names=[...app.matchAll(/\{name:'([^']+)',category:|\{name:'([^']+)',image:/g)].map(m=>m[1]||m[2]);
-  assert.equal(new Set(names).size,16);
+  assert.equal(new Set(names).size,17);
   for(const name of names) assert(app.includes("'"+name+"':[") || app.includes('"'+name+'": ['),name);
   for(const [,name] of html.matchAll(/data-project="([^"]+)"/g)) assert(names.includes(name),name);
   for(const [,name] of explorer.split('const steps')[0].matchAll(/,'([^']+)'\]/g)) assert(names.includes(name),name);
@@ -61,13 +61,17 @@ if (mode === 'build') {
   for(const key of prose) assert(dictionary.get(key)?.every(Boolean),key);
   for(const [,copy] of app.matchAll(/text:'([^'\n]+)'/g)) assert(dictionary.get(copy)?.every(Boolean),copy);
   for(const [,label] of html.matchAll(/aria-label="([^"]+)"/g)) assert(dictionary.has(label),label);
-  const {landing}=await import('./site/glide.js');
+  const {landing,touchLanding}=await import('./site/glide.js');
   const layout={height:900,distance:1980,stops:[2880,4280,5166,6100],end:5902};
   for(const [start,y,expected] of [
     [0,120,990],[990,1300,1980],[1980,1620,990],[990,850,0],
     [1980,2180,2880],[2880,2650,1980],[0,1000,990],[2880,3150,3150],
     [3300,3800,4280],[4280,3800,3380],[5166,5600,5902]
   ]) assert.equal(landing(y,Math.sign(y-start),start,layout),expected);
+  for(const [start,y,expected] of [
+    [0,110,990],[0,1080,990],[990,1100,1980],[1980,900,990],
+    [990,910,0],[1980,2070,2880],[2880,1930,1980],[3000,3140,3140]
+  ]) assert.equal(touchLanding(y,Math.sign(y-start),start,layout),expected);
   console.log('Local links, media and 11 scroll targets OK');
 } else {
   const port = Number(process.env.PORT || 3000);

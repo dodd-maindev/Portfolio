@@ -24,7 +24,26 @@ export function landing(y, direction, origin, {distance, height, stops, end}) {
   return limit(y);
 }
 
+// Momentum can carry a swipe a little past a banner. Finish on that
+// banner instead of launching a second full transition in the same direction.
+export function touchLanding(y,direction,origin,layout){
+  const {distance,stops}=layout;
+  if(distance>0 && y>=0 && y<stops[0]){
+    const marks=[0,distance/2,distance,stops[0]];
+    for(let i=1;i<marks.length;i++){
+      const lo=marks[i-1],hi=marks[i];
+      if(y>hi) continue;
+      const tolerance=(hi-lo)*.23;
+      if(direction>0 && y-lo<tolerance && origin<lo-6) return lo;
+      if(direction<0 && hi-y<tolerance && origin>hi+6) return hi;
+      return Math.abs(y-origin)<8 ? (y-lo<hi-y?lo:hi) : direction>0?hi:lo;
+    }
+  }
+  return landing(y,direction,origin,layout);
+}
+
 export function createGlide(layout, motion) {
+  let fromTouch=false;
   let tween, target=0, timer, origin=0, direction=0, touch=false, native=false;
   const blocked=()=>motion.matches || !!document.querySelector('dialog[open]');
   function cancel(){
@@ -59,10 +78,15 @@ export function createGlide(layout, motion) {
   function finish(){
     if(touch || blocked() || !direction) return;
     const at=tween ? target : scrollY;
-    const dest=landing(at,direction,origin,layout());
+    const heroTouch=fromTouch && native && at<layout().stops[0];
+    const dest=(heroTouch?touchLanding:landing)(at,direction,origin,layout());
     native=false;
     if(Math.abs(dest-at)>1){
       const ratio=Math.abs(scrollY-dest)/layout().height;
+      if(heroTouch){
+        go(dest,.22+.53*Math.sqrt(Math.min(1,ratio)),'power1.inOut');
+        return;
+      }
       const duration=Math.min(1.15,.45+ratio*.60);
       // Cubic Hermite easing preserves the incoming velocity and ends at rest.
       const slope=tween ? Math.max(0,Math.min(3,speed*duration/(dest-scrollY))) : 0;
@@ -90,7 +114,8 @@ export function createGlide(layout, motion) {
     go(base+delta,.58);
     settleAfter(150);
   },{passive:false});
-  function beginNative(){
+  function beginNative(isTouch=false){
+    fromTouch=isTouch;
     cancel();
     origin=scrollY;
     direction=0;
@@ -98,19 +123,30 @@ export function createGlide(layout, motion) {
   }
   window.addEventListener('touchstart',()=>{
     touch=true;
-    beginNative();
+    beginNative(true);
   },{passive:true});
+  const nativeEnd='onscrollend' in document;
+  function settleNative(){
+    // scrollend fires after touch inertia. Keep a short fallback for older Safari.
+    settleAfter(fromTouch && scrollY<layout().stops[0] ? (nativeEnd?110:65) : 130);
+  }
+  if(nativeEnd) document.addEventListener('scrollend',()=>{
+    if(fromTouch && native && !touch && !tween && scrollY<layout().stops[0]){
+      clearTimeout(timer);
+      finish();
+    }
+  });
   function release(event){
     if(event.touches.length) return;
     touch=false;
-    if(native && Math.abs(scrollY-origin)>5) settleAfter(130);
+    if(native && Math.abs(scrollY-origin)>5) settleNative();
   }
   window.addEventListener('touchend',release,{passive:true});
   window.addEventListener('touchcancel',release,{passive:true});
   window.addEventListener('scroll',()=>{
     if(!native || tween) return;
     direction=Math.sign(scrollY-origin);
-    if(!touch && direction) settleAfter(130);
+    if(!touch && direction) settleNative();
   },{passive:true});
   window.addEventListener('pointerdown',event=>{
     if(event.pointerType!=='touch') cancel();
