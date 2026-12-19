@@ -584,3 +584,13 @@ const robotLoader = new IntersectionObserver(entries=>{
     .catch(error=>{ $('.robot').hidden=true; console.warn(error); });
 },{rootMargin:'85% 0px'});
 robotLoader.observe($('.robot'));
+
+const meteorMode=matchMedia('(hover:hover) and (pointer:fine) and (forced-colors:none) and (prefers-reduced-motion:no-preference)');
+let meteorReady=false;
+function enableMeteor(){
+  if(!meteorMode.matches || meteorReady) return;
+  meteorReady=true;
+  import('./meteor.js').then(({mountMeteor})=>mountMeteor(meteorMode));
+}
+meteorMode.addEventListener('change',enableMeteor);
+enableMeteor();

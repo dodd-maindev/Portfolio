@@ -6,7 +6,7 @@
     "start": "node scripts.mjs",
     "dev": "node scripts.mjs",
     "build": "node scripts.mjs build",
-    "test": "node --check site/languages.js && node --check site/explore.js && node --check site/main.js && node --check site/space.js && node --check site/fps.js && node scripts.mjs test"
+    "test": "node --check site/languages.js && node --check site/explore.js && node --check site/main.js && node --check site/space.js && node --check site/meteor.js && node --check site/fps.js && node scripts.mjs test"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

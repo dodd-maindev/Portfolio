@@ -435,8 +435,9 @@ html:lang(ja) .pill{gap:10px;padding-inline:18px}
 .credits div{position:absolute;bottom:calc(100% + 6px);right:-32px;background:#101026f7;padding:14px;line-height:1.8;border:1px solid #ffffff38;border-radius:14px;width:min(236px,72vw)}
 .credits a{text-decoration:underline;text-underline-offset:3px}
 @media(hover:hover) and (pointer:fine) and (forced-colors:none){
- body{cursor:url(media/pointer.svg) 16 16,auto}
+ html,body{cursor:url(media/pointer.svg) 16 16,auto}
  a,button,summary,.credits summary{cursor:url(media/orbit.svg) 16 16,pointer}
+ .meteor-tail{position:fixed;inset:0 auto auto 0;width:416px;height:416px;z-index:1000;pointer-events:none;contain:strict}
  .pill:hover,#language:hover{box-shadow:0 0 22px #ff9d322a,inset 0 0 12px #ff9d3212}
  nav a:hover,footer a:hover{text-shadow:0 0 14px #aeacff9c}
 
